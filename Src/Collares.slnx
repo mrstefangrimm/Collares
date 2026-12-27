@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Collares.UnitTest/Collares.UnitTest.csproj" />
+  <Project Path="Collares.WebApiExample/Collares.WebApiExample.csproj" />
+  <Project Path="Collares/Collares.csproj" />
+</Solution>

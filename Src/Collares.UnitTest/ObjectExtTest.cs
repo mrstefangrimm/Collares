@@ -76,7 +76,7 @@ namespace Collares.UnitTest.ObjectExtension {
       Assert.AreEqual(1, target.M1);
       Assert.AreEqual(2, target.M2);
       Assert.AreEqual(0, target.M3);
-      Assert.ReferenceEquals(m4, target.M4);
+      Assert.AreSame(m4, target.M4);
     }
 
   }
