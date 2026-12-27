@@ -38,7 +38,7 @@ namespace Collares.UnitTest.ObjectExtension {
 
       // Assert
       Assert.AreEqual(1, target.M1);
-      Assert.AreEqual(2, target.M2); // Strange
+      Assert.AreEqual(0, target.M2);
       Assert.AreEqual(0, target.M3);
 
     }
@@ -55,7 +55,7 @@ namespace Collares.UnitTest.ObjectExtension {
 
       // Assert
       Assert.AreEqual(string.Empty, target.M1);
-      Assert.AreEqual(2, target.M2);
+      Assert.AreEqual(0, target.M2);
       Assert.AreEqual(0, target.M3);
 
     }
@@ -73,9 +73,18 @@ namespace Collares.UnitTest.ObjectExtension {
 
       // Assert
       Assert.AreEqual(1, target.M1);
-      Assert.AreEqual(2, target.M2);
+      Assert.AreEqual(0, target.M2);
       Assert.AreEqual(0, target.M3);
       Assert.AreSame(m4, target.M4);
+    }
+
+    [TestMethod]
+    public void CopyFrom_NullArguments_ThrowsArgumentNullException() {
+      Simple valid = new() { M1 = 1 };
+      Simple? nullObj = null;
+
+      Assert.Throws<System.ArgumentNullException>(() => nullObj!.CopyFrom(valid));
+      Assert.Throws<System.ArgumentNullException>(() => valid.CopyFrom(nullObj!));
     }
 
   }

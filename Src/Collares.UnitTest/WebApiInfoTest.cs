@@ -67,5 +67,19 @@ namespace Collares.UnitTest.Info {
       Assert.AreEqual(hrefPost, desResp2.Hrefs["post"]);
     }
 
+    [TestMethod]
+    public void AddHref_PreservesUrlCasing_SupportsFluentChainingAndOverwrite() {
+      const string mixedCaseUrl = "/api/ShoppingLists/AbC123?token=XyZ";
+      const string updatedUrl = "/api/ShoppingLists/Updated";
+
+      var resp = new ShoppingListInfoResponse()
+        .AddHref(HrefType.Self, mixedCaseUrl)
+        .AddHref(HrefType.Post, mixedCaseUrl)
+        .AddHref(HrefType.Post, updatedUrl);
+
+      Assert.AreEqual(mixedCaseUrl, resp.Hrefs["self"]);
+      Assert.AreEqual(updatedUrl, resp.Hrefs["post"]);
+    }
+
   }
 }
