@@ -1,9 +1,8 @@
-// Copyright (c) 2021 Stefan Grimm. All rights reserved.
+// Copyright (c) 2021-2026 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
 using Collares.UnitTest.TestModel;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Text.Json;
 
 

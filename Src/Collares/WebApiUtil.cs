@@ -37,7 +37,11 @@ namespace Collares {
 
   public static class WebApiUtil {
     public static void AddHref<THREF>(this WebApiResponse target, Val2Type<THREF> type, string value) {
-      target.Hrefs.Add(type.ToString().ToLower(), value?.ToLower());
+      if (target is null) throw new ArgumentNullException(nameof(target));
+      if (type is null) throw new ArgumentNullException(nameof(type));
+      if (value is null) throw new ArgumentNullException(nameof(value));
+
+      target.Hrefs.Add(type.ToString().ToLower(), value.ToLower());
     }
   }
 
@@ -46,7 +50,7 @@ namespace Collares {
       Val = val;
     }
     public override string ToString() {
-      return Val.ToString();
+      return Val?.ToString() ?? string.Empty;
     }
     public T Val { get; }
   }

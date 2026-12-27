@@ -3,9 +3,6 @@
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Collares.WebApiExample.Controllers {
 

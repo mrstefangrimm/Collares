@@ -1,7 +1,6 @@
-// Copyright (c) 2023 Stefan Grimm. All rights reserved.
+// Copyright (c) 2023-2026 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Collares.UnitTest.ObjectExtension {
 

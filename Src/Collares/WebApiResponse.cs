@@ -2,7 +2,6 @@
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
-using System.Collections.Generic;
 
 namespace Collares {
 
