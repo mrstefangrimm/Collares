@@ -7,27 +7,27 @@ using Microsoft.AspNetCore.Mvc;
 namespace Collares.WebApiExample.Controllers {
 
   using ShoppinglistItemsResponse
-    = WebApiCollectionResponse<ShoppinglistItemResponse, ShoppinglistItem>;
-  class ShoppinglistItemResponse : WebApiResourceResponse<ShoppinglistItem> { }
+    = WebApiCollectionResponse<ShoppinglistItemResponse, ShoppingListItem>;
+  class ShoppinglistItemResponse : WebApiResourceResponse<ShoppingListItem> { }
 
   /// <summary>
   /// Entity class that would be stored in/managed by the entity framework.
   /// </summary>
-  class PeristentShoppinglistItem : ShoppinglistItem {
+  class PeristentShoppinglistItem : ShoppingListItem {
     public long Id { get; set; }
   }
 
   [ApiController]
   [Route("[controller]")]
-  public class ShoppinglistController : ControllerBase {
+  public class ShoppingListController : ControllerBase {
     private static List<PeristentShoppinglistItem> _dbItems = new() {
         new PeristentShoppinglistItem { Id = 1, Product = "apples", Price = 3.49m },
         new PeristentShoppinglistItem { Id = 2, Product = "pears",  Price = 2.99m }
       };
      
-    private readonly ILogger<ShoppinglistController> _logger;
+    private readonly ILogger<ShoppingListController> _logger;
 
-    public ShoppinglistController(ILogger<ShoppinglistController> logger) {
+    public ShoppingListController(ILogger<ShoppingListController> logger) {
       _logger = logger;
     }
 
@@ -81,7 +81,7 @@ namespace Collares.WebApiExample.Controllers {
     }
 
     [HttpPost("items/{id}")]
-    public IActionResult PostItem(long id, ShoppinglistItem item) {
+    public IActionResult PostItem(long id, ShoppingListItem item) {
       if (_dbItems.FirstOrDefault(x => x.Id == id) != null) {
         return Conflict();
       }
@@ -102,7 +102,7 @@ namespace Collares.WebApiExample.Controllers {
     }
 
     [HttpPatch("items/{id}")]
-    public IActionResult PatchItem(long id, ShoppinglistItem item) {
+    public IActionResult PatchItem(long id, ShoppingListItem item) {
       var dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
       if (dbItem == null) {
         return NotFound();
