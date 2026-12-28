@@ -10,7 +10,7 @@ on:
     branches: [ "main" ]
 
 env:
-  SOLUTION_FILE_PATH: Src\Collares.sln
+  SOLUTION_FILE_PATH: Src/Collares.slnx
   BUILD_CONFIGURATION: Release
 
 jobs:
@@ -19,14 +19,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 6.0.x
+        dotnet-version: |
+          8.0.x
+          10.0.x
     - name: Restore dependencies
-      run: dotnet restore Src/Collares.sln
+      run: dotnet restore ${{ env.SOLUTION_FILE_PATH }}
     - name: Build
-      run: dotnet build --no-restore Src/Collares.sln
+      run: dotnet build ${{ env.SOLUTION_FILE_PATH }} --no-restore --configuration ${{ env.BUILD_CONFIGURATION }}
     - name: Test
-      run: dotnet test Src/Collares.UnitTest/Collares.UnitTest.csproj --no-build --verbosity normal
+      run: dotnet test Src/Collares.UnitTest/Collares.UnitTest.csproj --no-build --configuration ${{ env.BUILD_CONFIGURATION }} --verbosity normal
