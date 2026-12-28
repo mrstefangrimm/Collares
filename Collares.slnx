@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/SolutionDir/">
+    <File Path=".editorconfig" />
+    <File Path="exclusion.dic" />
     <File Path=".github/workflows/dotnet.yml" />
     <File Path="LICENSE" />
     <File Path="README.md" />
