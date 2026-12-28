@@ -7,7 +7,7 @@ on:
 - push
 
 env:
-  SOLUTION_FILE_PATH: Src/Collares.slnx
+  SOLUTION_FILE_PATH: Collares.slnx
   BUILD_CONFIGURATION: Release
 
 jobs:
