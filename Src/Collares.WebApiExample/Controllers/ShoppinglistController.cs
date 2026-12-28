@@ -2,6 +2,7 @@
 // Released to public domain
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
+using Collares.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Collares.WebApiExample.Controllers {
@@ -55,8 +56,9 @@ namespace Collares.WebApiExample.Controllers {
     [HttpGet("items")]
     public ActionResult<ShoppinglistItemsResponse> GetItems() {
       ShoppinglistItemsResponse response = new();
-      response.AddHref(HrefType.Self, GetItemsHref());
-      response.AddHref(HrefType.Post, GetItemsHref());
+      response
+        .AddHref(HrefType.Self, Url, nameof(GetItems))
+        .AddHref(HrefType.Post, Url, nameof(PostItem));
 
       lock (_dbLock) {
         foreach (var dbItem in _dbItems) {
@@ -79,9 +81,9 @@ namespace Collares.WebApiExample.Controllers {
         Data = new ShoppinglistInfo { NumberOfItems = count }
       };
       response
-        .AddHref(HrefType.Self, Url.Action(nameof(GetItemsInfo)) ?? "api/shoppinglist/items/info")
-        .AddHref(HrefType.Post, GetItemsHref())
-        .AddHref(HrefType.Get, GetItemsHref());
+        .AddHref(HrefType.Self, Url, nameof(GetItemsInfo))
+        .AddHref(HrefType.Post, Url, nameof(PostItem))
+        .AddHref(HrefType.Get, Url, nameof(GetItems));
 
       return Ok(response);
     }
@@ -179,18 +181,15 @@ namespace Collares.WebApiExample.Controllers {
       return NoContent();
     }
 
-    private string GetItemsHref() =>
-      Url.Action(nameof(GetItems)) ?? "api/shoppinglist/items";
-
     private ShoppinglistItemResponse ToResourceResponse(PersistentShoppingListItem dbItem) {
-      var itemHref = Url.Action(nameof(GetItem), new { id = dbItem.Id }) ?? $"api/shoppinglist/items/{dbItem.Id}";
+      var routeValues = new { id = dbItem.Id };
       ShoppinglistItemResponse itemResponse = new() { Id = dbItem.Id };
       itemResponse.Data.CopyFrom(dbItem);
       itemResponse
-        .AddHref(HrefType.Self, itemHref)
-        .AddHref(HrefType.Put, itemHref)
-        .AddHref(HrefType.Patch, itemHref)
-        .AddHref(HrefType.Delete, itemHref);
+        .AddHref(HrefType.Self, Url, nameof(GetItem), routeValues)
+        .AddHref(HrefType.Put, Url, nameof(PutItem), routeValues)
+        .AddHref(HrefType.Patch, Url, nameof(PatchItem), routeValues)
+        .AddHref(HrefType.Delete, Url, nameof(DeleteItem), routeValues);
       return itemResponse;
     }
   }

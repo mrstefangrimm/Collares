@@ -1,11 +1,13 @@
 <Solution>
   <Folder Name="/SolutionDir/">
     <File Path=".editorconfig" />
+    <File Path=".gitignore" />
     <File Path="exclusion.dic" />
     <File Path=".github/workflows/dotnet.yml" />
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="Src/Collares.AspNetCore/Collares.AspNetCore.csproj" />
   <Project Path="Src/Collares.UnitTest/Collares.UnitTest.csproj" />
   <Project Path="Src/Collares.WebApiExample/Collares.WebApiExample.csproj" />
   <Project Path="Src/Collares/Collares.csproj" />

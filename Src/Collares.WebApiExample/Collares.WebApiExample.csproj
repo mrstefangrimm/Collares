@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Collares.AspNetCore\Collares.AspNetCore.csproj" />
     <ProjectReference Include="..\Collares\Collares.csproj" />
   </ItemGroup>
 
