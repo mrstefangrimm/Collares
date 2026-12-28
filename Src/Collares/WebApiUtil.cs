@@ -39,11 +39,11 @@ namespace Collares {
 
     public static TResponse AddHref<TResponse, THREF>(this TResponse target, Val2Type<THREF> type, string value) where THREF : notnull
       where TResponse : IWebApiResponse {
-      if (target is null) throw new ArgumentNullException(nameof(target));
+      if (target is null || type.ToString() is null) throw new ArgumentNullException(nameof(target));
       if (type is null) throw new ArgumentNullException(nameof(type));
       if (value is null) throw new ArgumentNullException(nameof(value));
 
-      target.Hrefs[type.ToString()] = value;
+      target.Hrefs[type.ToString()!] = value;
       return target;
     }
   }
@@ -55,10 +55,11 @@ namespace Collares {
 
       Val = val;
     }
-    public override string ToString() {
-      return Val.ToString().ToLowerInvariant();
-    }
+
     public T Val { get; }
+
+    public override string ToString() => Val.ToString()!.ToLowerInvariant();
+
   }
 
 }
