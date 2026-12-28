@@ -5,25 +5,37 @@ using Collares.Base;
 using Collares.UnitTest.TestModel;
 using System.Text.Json;
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Collares.UnitTest.Resource {
+#pragma warning restore IDE0130 // Namespace does not match folder structure
+
+  // Not recommended: uses Collares.Base directly without `where TDATA : new()`,
+  // so `Data` defaults to null and must be instantiated manually by the caller.
   using ResourceResponseNotRecommended = WebApiResourceResponseBase<ShoppingList, long>;
+
   using ShoppingListItems = WebApiCollectionResponse<ShoppingItemResponse, ShoppingItem>;
+
   class ShoppingItemResponse : WebApiResourceResponse<ShoppingItem, long> {
   }
+
+  class ShoppingItemGuidResponse : WebApiResourceResponse<ShoppingItem, Guid> {
+  }
+
   class ShoppingListResponse : WebApiResourceResponse<ShoppingList, long> {
     public ShoppingListItems Items { get; set; } = new ShoppingListItems();
   }
+
+  // Not recommended: inherits from WebApiResourceResponseBase instead of WebApiResourceResponse
+  // and leaves `Items` uninitialized (compare with ShoppingListResponse above).
   class ResourceResponseNotRecommended2 : WebApiResourceResponseBase<ShoppingList, long> {
-    public ShoppingListItems Items { get; set; }
-  }
-  class ResourceResponseWrong : WebApiResourceResponseBase<string, long> {
-    public ICollection<ShoppingItem> Items { get; set; }
+    public ShoppingListItems? Items { get; set; }
   }
 
   [TestClass]
   public class WebApiResourceTest {
+
     [TestMethod]
-    public void TestMethod1() {
+    public void ResourceResponse_WithNestedCollectionAndHrefs_RoundTripsJson() {
 
       const string hrefDelete = "/api/shoppinglists/4";
 
@@ -34,14 +46,15 @@ namespace Collares.UnitTest.Resource {
       item2Response.Data.Product = "pears";
       item2Response.Data.Price = 2.99m;
 
-      var resp1 = new ResourceResponseNotRecommended() { 
+      var resp1 = new ResourceResponseNotRecommended() {
         Id = 1,
-        Data = new ShoppingList() { Shopper = "S. Hopper" }
+        Data = new ShoppingList() { Shopper = "S. Hopper" },
+        Hrefs = new Dictionary<string, string>() { { HrefType.Delete.ToString().ToLowerInvariant(), hrefDelete } }
       };
-      //resp1.Items.
 
-      var resp2 = new ShoppingListResponse();
-      resp2.Id = 4;
+      var resp2 = new ShoppingListResponse {
+        Id = 4
+      };
       resp2.Data.Shopper = "S. Hopper";
       resp2.Data.CreationTime = DateTime.Now;
       resp2.Items.Data.Add(item1Response);
@@ -51,18 +64,11 @@ namespace Collares.UnitTest.Resource {
       var resp3 = new ResourceResponseNotRecommended2() {
         Id = 3,
         Data = new ShoppingList() { Shopper = "S. Hopper" },
-        Items = new ShoppingListItems()
+        Items = new ShoppingListItems(),
+        Hrefs = new Dictionary<string, string>() { { HrefType.Delete.ToString().ToLowerInvariant(), hrefDelete } }
       };
       resp3.Items.Data.Add(item1Response);
       resp3.Items.Data.Add(item2Response);
-
-      var resp4 = new ResourceResponseWrong() {
-        Id = 3,
-        Data = "S. Hopper",
-        Items = new List<ShoppingItem>()
-      };
-      resp4.Items.Add(new ShoppingItem { Product = "apples", Price = 3.49m });
-      resp4.Items.Add(new ShoppingItem { Product = "pears", Price = 2.99m });
 
       string jsonResp1 = JsonSerializer.Serialize(resp1);
       string jsonResp2 = JsonSerializer.Serialize(resp2);
@@ -72,31 +78,36 @@ namespace Collares.UnitTest.Resource {
       var desResp2 = JsonSerializer.Deserialize<ShoppingListResponse>(jsonResp2);
       var desResp3 = JsonSerializer.Deserialize<ResourceResponseNotRecommended2>(jsonResp3);
 
-      Assert.AreEqual("S. Hopper", desResp1!.Data.Shopper);
-      Assert.AreEqual("S. Hopper", desResp2!.Data.Shopper);
-      Assert.AreEqual("S. Hopper", desResp3!.Data.Shopper);
+      Assert.AreEqual("resource", desResp1!.Type);
+      Assert.AreEqual(hrefDelete, desResp1.Hrefs["delete"]);
+      Assert.AreEqual("S. Hopper", desResp1.Data.Shopper);
+
+      Assert.AreEqual("resource", desResp2!.Type);
+      Assert.AreEqual(hrefDelete, desResp2.Hrefs["delete"]);
+      Assert.AreEqual(4, desResp2.Id);
+      Assert.AreEqual("S. Hopper", desResp2.Data.Shopper);
       Assert.AreEqual("apples", desResp2.Items.Data.First().Data.Product);
-      Assert.AreEqual("apples", desResp3.Items.Data.First().Data.Product);
       Assert.AreEqual("pears", desResp2.Items.Data.Last().Data.Product);
-      Assert.AreEqual("pears", desResp3.Items.Data.Last().Data.Product);
 
-    }
-
-    class GuidResourceResponse : WebApiResourceResponse<ShoppingItem, Guid> {
+      Assert.AreEqual("resource", desResp3!.Type);
+      Assert.AreEqual(hrefDelete, desResp3.Hrefs["delete"]);
+      Assert.AreEqual("S. Hopper", desResp3.Data.Shopper);
+      Assert.AreEqual("apples", desResp3.Items?.Data.First().Data.Product);
+      Assert.AreEqual("pears", desResp3.Items?.Data.Last().Data.Product);
     }
 
     [TestMethod]
     public void ResourceResponse_WithCustomGuidId_RoundTripsJson() {
       var id = Guid.NewGuid();
-      var resp = new GuidResourceResponse { Id = id };
+      var resp = new ShoppingItemGuidResponse { Id = id };
       resp.Data.Product = "bananas";
       resp.Data.Price = 1.99m;
 
       string json = JsonSerializer.Serialize(resp);
-      var deserialized = JsonSerializer.Deserialize<GuidResourceResponse>(json);
+      var deserialized = JsonSerializer.Deserialize<ShoppingItemGuidResponse>(json);
 
       Assert.IsNotNull(deserialized);
-      Assert.AreEqual("Resource", deserialized.Type);
+      Assert.AreEqual("resource", deserialized.Type);
       Assert.AreEqual(id, deserialized.Id);
       Assert.AreEqual("bananas", deserialized.Data.Product);
     }

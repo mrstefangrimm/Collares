@@ -13,7 +13,7 @@ namespace Collares.AspNetCore {
       Val2Type<THREF> type,
       IUrlHelper urlHelper,
       string? action,
-      object? routeValues = null)
+      object? routeValues = null) where THREF : notnull
       where TResponse : IWebApiResponse {
       return target.AddHref(type, urlHelper, action, controller: null, routeValues);
     }
@@ -25,10 +25,11 @@ namespace Collares.AspNetCore {
       string? action,
       string? controller,
       object? routeValues = null)
-      where TResponse : IWebApiResponse {
-      if (target is null) throw new ArgumentNullException(nameof(target));
-      if (type is null) throw new ArgumentNullException(nameof(type));
-      if (urlHelper is null) throw new ArgumentNullException(nameof(urlHelper));
+      where TResponse : IWebApiResponse
+      where THREF : notnull {
+      ArgumentNullException.ThrowIfNull(target);
+      ArgumentNullException.ThrowIfNull(type);
+      ArgumentNullException.ThrowIfNull(urlHelper);
 
       var href = urlHelper.Action(action, controller, routeValues)
         ?? throw new InvalidOperationException(

@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2020-2026 Stefan Grimm. All rights reserved.
+// Copyright (c) 2020-2026 Stefan Grimm. All rights reserved.
 // Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
@@ -11,7 +11,7 @@ namespace Collares {
     Info
   }
 
-  public class WebApiResponseType {
+  public static class WebApiResponseType {
     public static readonly Val2Type<PredefinedWebApiResponseType> Resource = new(PredefinedWebApiResponseType.Resource);
     public static readonly Val2Type<PredefinedWebApiResponseType> Collection = new(PredefinedWebApiResponseType.Collection);
     public static readonly Val2Type<PredefinedWebApiResponseType> Info = new(PredefinedWebApiResponseType.Info);
@@ -25,8 +25,8 @@ namespace Collares {
     Patch,
     Delete
   }
-  
-  public class HrefType {
+
+  public static class HrefType {
     public static readonly Val2Type<GenericHrefType> Self = new(GenericHrefType.Self);
     public static readonly Val2Type<GenericHrefType> Get = new(GenericHrefType.Get);
     public static readonly Val2Type<GenericHrefType> Post = new(GenericHrefType.Post);
@@ -36,23 +36,27 @@ namespace Collares {
   }
 
   public static class WebApiUtil {
-    public static TResponse AddHref<TResponse, THREF>(this TResponse target, Val2Type<THREF> type, string value)
+
+    public static TResponse AddHref<TResponse, THREF>(this TResponse target, Val2Type<THREF> type, string value) where THREF : notnull
       where TResponse : IWebApiResponse {
       if (target is null) throw new ArgumentNullException(nameof(target));
       if (type is null) throw new ArgumentNullException(nameof(type));
       if (value is null) throw new ArgumentNullException(nameof(value));
 
-      target.Hrefs[type.ToString().ToLowerInvariant()] = value;
+      target.Hrefs[type.ToString()] = value;
       return target;
     }
   }
 
-  public class Val2Type<T> {
+  public class Val2Type<T> where T : notnull {
+
     public Val2Type(T val) {
+      if (val is null) throw new ArgumentNullException(nameof(val));
+
       Val = val;
     }
     public override string ToString() {
-      return Val?.ToString() ?? string.Empty;
+      return Val.ToString().ToLowerInvariant();
     }
     public T Val { get; }
   }
