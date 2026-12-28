@@ -4,8 +4,7 @@
 name: .NET
 
 on:
-  push:
-  - push
+- push
 
 env:
   SOLUTION_FILE_PATH: Src/Collares.slnx
