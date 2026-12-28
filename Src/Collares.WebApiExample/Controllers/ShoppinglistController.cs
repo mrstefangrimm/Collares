@@ -8,7 +8,7 @@ namespace Collares.WebApiExample.Controllers {
 
   using ShoppinglistItemsResponse = WebApiCollectionResponse<ShoppinglistItemResponse, ShoppingListItem>;
 
-  public class ShoppinglistItemResponse : WebApiResourceResponse<ShoppingListItem> { }
+  public class ShoppinglistItemResponse : WebApiResourceResponse<ShoppingListItem, long> { }
 
   public class ShoppingListItemPatch {
     public string? Product { get; set; }

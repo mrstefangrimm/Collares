@@ -1,5 +1,5 @@
 // Copyright (c) 2023-2026 Stefan Grimm. All rights reserved.
-// Licensed under the GPL. See LICENSE file in the project root for full license information.
+// Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 
 namespace Collares.UnitTest.ObjectExtension {

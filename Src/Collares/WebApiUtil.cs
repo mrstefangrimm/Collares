@@ -1,5 +1,5 @@
 ﻿// Copyright (c) 2020-2026 Stefan Grimm. All rights reserved.
-// Licensed under the GPL. See LICENSE file in the project root for full license information.
+// Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
 
@@ -37,7 +37,7 @@ namespace Collares {
 
   public static class WebApiUtil {
     public static TResponse AddHref<TResponse, THREF>(this TResponse target, Val2Type<THREF> type, string value)
-      where TResponse : WebApiResponse {
+      where TResponse : IWebApiResponse {
       if (target is null) throw new ArgumentNullException(nameof(target));
       if (type is null) throw new ArgumentNullException(nameof(type));
       if (value is null) throw new ArgumentNullException(nameof(value));

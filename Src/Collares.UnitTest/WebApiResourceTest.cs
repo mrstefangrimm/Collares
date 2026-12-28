@@ -1,22 +1,22 @@
 // Copyright (c) 2021-2026 Stefan Grimm. All rights reserved.
-// Licensed under the GPL. See LICENSE file in the project root for full license information.
+// Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
 using Collares.UnitTest.TestModel;
 using System.Text.Json;
 
 namespace Collares.UnitTest.Resource {
-  using ResourceResponseNotRecommended = WebApiResourceResponseBase<ShoppingList>;
+  using ResourceResponseNotRecommended = WebApiResourceResponseBase<ShoppingList, long>;
   using ShoppingListItems = WebApiCollectionResponse<ShoppingItemResponse, ShoppingItem>;
-  class ShoppingItemResponse : WebApiResourceResponse<ShoppingItem> {
+  class ShoppingItemResponse : WebApiResourceResponse<ShoppingItem, long> {
   }
-  class ShoppingListResponse : WebApiResourceResponse<ShoppingList> {
+  class ShoppingListResponse : WebApiResourceResponse<ShoppingList, long> {
     public ShoppingListItems Items { get; set; } = new ShoppingListItems();
   }
-  class ResourceResponseNotRecommended2 : WebApiResourceResponseBase<ShoppingList> {
+  class ResourceResponseNotRecommended2 : WebApiResourceResponseBase<ShoppingList, long> {
     public ShoppingListItems Items { get; set; }
   }
-  class ResourceResponseWrong : WebApiResourceResponseBase<string> {
+  class ResourceResponseWrong : WebApiResourceResponseBase<string, long> {
     public ICollection<ShoppingItem> Items { get; set; }
   }
 
@@ -80,6 +80,25 @@ namespace Collares.UnitTest.Resource {
       Assert.AreEqual("pears", desResp2.Items.Data.Last().Data.Product);
       Assert.AreEqual("pears", desResp3.Items.Data.Last().Data.Product);
 
+    }
+
+    class GuidResourceResponse : WebApiResourceResponse<ShoppingItem, Guid> {
+    }
+
+    [TestMethod]
+    public void ResourceResponse_WithCustomGuidId_RoundTripsJson() {
+      var id = Guid.NewGuid();
+      var resp = new GuidResourceResponse { Id = id };
+      resp.Data.Product = "bananas";
+      resp.Data.Price = 1.99m;
+
+      string json = JsonSerializer.Serialize(resp);
+      var deserialized = JsonSerializer.Deserialize<GuidResourceResponse>(json);
+
+      Assert.IsNotNull(deserialized);
+      Assert.AreEqual("Resource", deserialized.Type);
+      Assert.AreEqual(id, deserialized.Id);
+      Assert.AreEqual("bananas", deserialized.Data.Product);
     }
   }
 }

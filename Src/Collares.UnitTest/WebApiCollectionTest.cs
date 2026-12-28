@@ -1,5 +1,5 @@
 // Copyright (c) 2021-2026 Stefan Grimm. All rights reserved.
-// Licensed under the GPL. See LICENSE file in the project root for full license information.
+// Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
 using Collares.UnitTest.TestModel;
@@ -7,11 +7,11 @@ using System.Text.Json;
 
 namespace Collares.UnitTest.Collection {
   using ShoppingListItemsResponse = WebApiCollectionResponse<ShoppingItemResponse, ShoppingItem>;
-  class ShoppingItemResponse : WebApiResourceResponse<ShoppingItem> {
+  class ShoppingItemResponse : WebApiResourceResponse<ShoppingItem, long> {
+  }
+  class ShoppingItemGuidResponse : WebApiResourceResponse<ShoppingItem, Guid> {
   }
   class CollectionResponseNotRecommended : WebApiCollectionResponseBase<ShoppingItemResponse, ShoppingItem> {
-  }
-  class CollectionResponseTestWrong : WebApiCollectionResponseBase<ShoppingItem, ShoppingItem> {
   }
 
   [TestClass]
@@ -47,11 +47,6 @@ namespace Collares.UnitTest.Collection {
       resp2.Data.Add(item2Response);
       resp2.AddHref(HrefType.Post, hrefPost);
 
-      var resp3 = new CollectionResponseTestWrong();
-      //resp3.Data.Add(item1);
-      //resp3.Data.Add(item2);
-      resp3.AddHref(HrefType.Post, hrefPost);
-
       string jsonResp1 = JsonSerializer.Serialize(resp1);
       string jsonResp2 = JsonSerializer.Serialize(resp2);
 
@@ -68,6 +63,27 @@ namespace Collares.UnitTest.Collection {
 
       Assert.AreEqual(hrefPost, desResp1!.Hrefs["post"]);
       Assert.AreEqual(hrefPost, desResp2!.Hrefs["post"]);
+    }
+
+    [TestMethod]
+    public void CollectionResponse_WithSingleGenericParameterAndGuidId_RoundTripsJson() {
+      var id = Guid.NewGuid();
+      var item = new ShoppingItemGuidResponse { Id = id };
+      item.Data.Product = "apples";
+      item.Data.Price = 3.49m;
+
+      var collection = new WebApiCollectionResponse<ShoppingItemGuidResponse>();
+      collection.Data.Add(item);
+      collection.AddHref(HrefType.Self, "/api/shoppinglists/items");
+
+      string json = JsonSerializer.Serialize(collection);
+      var deserialized = JsonSerializer.Deserialize<WebApiCollectionResponse<ShoppingItemGuidResponse>>(json);
+
+      Assert.IsNotNull(deserialized);
+      Assert.AreEqual("Collection", deserialized.Type);
+      Assert.AreEqual(1, deserialized.Data.Count);
+      Assert.AreEqual(id, deserialized.Data.First().Id);
+      Assert.AreEqual("apples", deserialized.Data.First().Data.Product);
     }
   }
 }
