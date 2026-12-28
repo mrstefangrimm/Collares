@@ -72,9 +72,9 @@ namespace Collares.UnitTest.Resource {
       var desResp2 = JsonSerializer.Deserialize<ShoppingListResponse>(jsonResp2);
       var desResp3 = JsonSerializer.Deserialize<ResourceResponseNotRecommended2>(jsonResp3);
 
-      Assert.AreEqual("S. Hopper", desResp1.Data.Shopper);
-      Assert.AreEqual("S. Hopper", desResp2.Data.Shopper);
-      Assert.AreEqual("S. Hopper", desResp3.Data.Shopper);
+      Assert.AreEqual("S. Hopper", desResp1!.Data.Shopper);
+      Assert.AreEqual("S. Hopper", desResp2!.Data.Shopper);
+      Assert.AreEqual("S. Hopper", desResp3!.Data.Shopper);
       Assert.AreEqual("apples", desResp2.Items.Data.First().Data.Product);
       Assert.AreEqual("apples", desResp3.Items.Data.First().Data.Product);
       Assert.AreEqual("pears", desResp2.Items.Data.Last().Data.Product);

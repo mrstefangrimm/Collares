@@ -17,6 +17,7 @@ namespace Collares.UnitTest.Info {
   
   [TestClass]
   public class WebApiInfoTest {
+
     [TestMethod]
     public void TestMethod1() {
 
@@ -42,12 +43,12 @@ namespace Collares.UnitTest.Info {
       var desResp3 = JsonSerializer.Deserialize<InfoResponseNotRecommended>(jsonResp3);
       var desResp4 = JsonSerializer.Deserialize<InfoResponseNotRecommendedWithoutData>(jsonResp4);
 
-      Assert.AreEqual(6.48m, desResp1.Data.TotalPrice);
-      Assert.AreEqual(3.24m, desResp1.Data.AvgPrice);
-      Assert.IsNotNull(desResp2.Data);
-      Assert.AreEqual(6.48m, desResp3.Data.TotalPrice);
-      Assert.AreEqual(3.24m, desResp3.Data.AvgPrice);
-      Assert.IsNull(desResp4.Data);
+      Assert.AreEqual(6.48m, desResp1!.Data.TotalPrice);
+      Assert.AreEqual(3.24m, desResp1!.Data.AvgPrice);
+      Assert.IsNotNull(desResp2!.Data);
+      Assert.AreEqual(6.48m, desResp3!.Data.TotalPrice);
+      Assert.AreEqual(3.24m, desResp3!.Data.AvgPrice);
+      Assert.IsNull(desResp4!.Data);
     }
 
     [TestMethod]
@@ -62,7 +63,7 @@ namespace Collares.UnitTest.Info {
 
       var desResp2 = JsonSerializer.Deserialize<ShoppingListInfoResponse>(jsonResp2);
 
-      Assert.IsNotNull(desResp2.Data);
+      Assert.IsNotNull(desResp2!.Data);
 
       Assert.AreEqual(hrefPost, desResp2.Hrefs["post"]);
     }

@@ -5,12 +5,12 @@
 namespace Collares.UnitTest.TestModel {
 
   class ShoppingItem {
-    public string Product { get; set; }
+    public string? Product { get; set; }
     public decimal Price { get; set; }
   }
 
   class ShoppingList {
-    public string Shopper { get; set; }
+    public string? Shopper { get; set; }
     public DateTime CreationTime { get; set; }
   }
 

@@ -58,16 +58,16 @@ namespace Collares.UnitTest.Collection {
       var desResp1 = JsonSerializer.Deserialize<ShoppingListItemsResponse>(jsonResp1);
       var desResp2 = JsonSerializer.Deserialize<CollectionResponseNotRecommended>(jsonResp2);
 
-      Assert.AreEqual(2, desResp1.Data.Count);
-      Assert.AreEqual(2, desResp2.Data.Count);
-      
-      Assert.AreEqual("apples", desResp1.Data.First().Data.Product);
-      Assert.AreEqual("apples", desResp2.Data.First().Data.Product);
-      Assert.AreEqual("pears", desResp1.Data.Last().Data.Product);
-      Assert.AreEqual("pears", desResp2.Data.Last().Data.Product);
+      Assert.AreEqual(2, desResp1!.Data.Count);
+      Assert.AreEqual(2, desResp2!.Data.Count);
 
-      Assert.AreEqual(hrefPost, desResp1.Hrefs["post"]);
-      Assert.AreEqual(hrefPost, desResp2.Hrefs["post"]);
+      Assert.AreEqual("apples", desResp1!.Data.First().Data.Product);
+      Assert.AreEqual("apples", desResp2!.Data.First().Data.Product);
+      Assert.AreEqual("pears", desResp1!.Data.Last().Data.Product);
+      Assert.AreEqual("pears", desResp2!.Data.Last().Data.Product);
+
+      Assert.AreEqual(hrefPost, desResp1!.Hrefs["post"]);
+      Assert.AreEqual(hrefPost, desResp2!.Hrefs["post"]);
     }
   }
 }

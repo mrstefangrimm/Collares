@@ -1,4 +1,4 @@
-﻿// Stefan Grimm, 2022
+﻿// Stefan Grimm, 2022-2026
 // Released to public domain
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
