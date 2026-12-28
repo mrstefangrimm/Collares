@@ -5,9 +5,7 @@ name: .NET
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  - push
 
 env:
   SOLUTION_FILE_PATH: Src/Collares.slnx
