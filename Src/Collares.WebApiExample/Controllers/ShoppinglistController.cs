@@ -1,8 +1,10 @@
-﻿// Stefan Grimm, 2022-2026
+// Stefan Grimm, 2022-2026
 // Released to public domain
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
 using Collares.AspNetCore;
+using Collares.WebApiExample.Domain;
+using Collares.WebApiExample.Persistance;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Collares.WebApiExample.Controllers {

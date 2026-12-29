@@ -3,11 +3,12 @@
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
 using Collares.WebApiExample.Controllers;
+using Collares.WebApiExample.Domain;
 
-namespace Collares.WebApiExample {
+namespace Collares.WebApiExample.Persistance {
 
   public class InMemoryShoppingListStore : IShoppingListStore {
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private long _nextId = 3;
     private readonly List<PersistentShoppingListItem> _items = [
       new PersistentShoppingListItem { Id = 1, Product = "apples", Price = 3.49m },
@@ -16,7 +17,7 @@ namespace Collares.WebApiExample {
 
     public IReadOnlyList<PersistentShoppingListItem> GetAll() {
       lock (_lock) {
-        return _items.Select(x => new PersistentShoppingListItem { Id = x.Id }.CopyFrom(x)).ToList();
+        return [.. _items.Select(x => new PersistentShoppingListItem { Id = x.Id }.CopyFrom(x))];
       }
     }
 

@@ -2,7 +2,7 @@
 // Released to public domain
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
-using Collares.WebApiExample;
+using Collares.WebApiExample.Persistance;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +26,4 @@ app.UseRouting();
 app.UseAuthorization();
 app.MapControllers();
 
-app.Run();
-
-public partial class Program { }
+await app.RunAsync();

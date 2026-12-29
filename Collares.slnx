@@ -4,6 +4,7 @@
     <File Path=".gitignore" />
     <File Path="exclusion.dic" />
     <File Path=".github/workflows/dotnet.yml" />
+    <File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>

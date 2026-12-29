@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Stefan Grimm. All rights reserved.
 // Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
-using Collares.WebApiExample;
 using Collares.WebApiExample.Controllers;
+using Collares.WebApiExample.Domain;
 using System.Net;
 using System.Net.Http.Json;
 using Xunit;
@@ -16,8 +16,7 @@ namespace Collares.WebApiExampleTests {
       using var factory = new CustomWebApplicationFactory();
       using var client = factory.CreateClient();
 
-      var response = await client.GetFromJsonAsync<WebApiCollectionResponse<ShoppinglistItemResponse, ShoppingListItem>>(
-        "/api/shoppinglist/items");
+      var response = await client.GetFromJsonAsync<WebApiCollectionResponse<ShoppinglistItemResponse, ShoppingListItem>>("/api/shoppinglist/items", cancellationToken: TestContext.Current.CancellationToken);
 
       Assert.NotNull(response);
       Assert.Equal("collection", response.Type);
@@ -39,8 +38,7 @@ namespace Collares.WebApiExampleTests {
       using var factory = new CustomWebApplicationFactory();
       using var client = factory.CreateClient();
 
-      var response = await client.GetFromJsonAsync<WebApiInfoResponse<ShoppinglistInfo>>(
-        "/api/shoppinglist/items/info");
+      var response = await client.GetFromJsonAsync<WebApiInfoResponse<ShoppinglistInfo>>("/api/shoppinglist/items/info", cancellationToken: TestContext.Current.CancellationToken);
 
       Assert.NotNull(response);
       Assert.Equal("info", response.Type);
@@ -56,7 +54,7 @@ namespace Collares.WebApiExampleTests {
       using var factory = new CustomWebApplicationFactory();
       using var client = factory.CreateClient();
 
-      var response = await client.GetFromJsonAsync<ShoppinglistItemResponse>("/api/shoppinglist/items/2");
+      var response = await client.GetFromJsonAsync<ShoppinglistItemResponse>("/api/shoppinglist/items/2", cancellationToken: TestContext.Current.CancellationToken);
 
       Assert.NotNull(response);
       Assert.Equal("resource", response.Type);
@@ -71,7 +69,7 @@ namespace Collares.WebApiExampleTests {
       using var factory = new CustomWebApplicationFactory();
       using var client = factory.CreateClient();
 
-      var httpResponse = await client.GetAsync("/api/shoppinglist/items/999");
+      var httpResponse = await client.GetAsync("/api/shoppinglist/items/999", TestContext.Current.CancellationToken);
 
       Assert.Equal(HttpStatusCode.NotFound, httpResponse.StatusCode);
     }
@@ -82,15 +80,15 @@ namespace Collares.WebApiExampleTests {
       using var client = factory.CreateClient();
 
       var newItem = new ShoppingListItem { Product = "bananas", Price = 1.99m };
-      var postResponse = await client.PostAsJsonAsync("/api/shoppinglist/items", newItem);
+      var postResponse = await client.PostAsJsonAsync("/api/shoppinglist/items", newItem, cancellationToken: TestContext.Current.CancellationToken);
 
       Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
-      var created = await postResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>();
+      var created = await postResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>(cancellationToken: TestContext.Current.CancellationToken);
       Assert.NotNull(created);
       Assert.Equal("bananas", created.Data.Product);
       Assert.Equal(1.99m, created.Data.Price);
 
-      var fetched = await client.GetFromJsonAsync<ShoppinglistItemResponse>(created.Hrefs["self"]);
+      var fetched = await client.GetFromJsonAsync<ShoppinglistItemResponse>(created.Hrefs["self"], cancellationToken: TestContext.Current.CancellationToken);
       Assert.NotNull(fetched);
       Assert.Equal(created.Id, fetched.Id);
       Assert.Equal("bananas", fetched.Data.Product);
@@ -102,19 +100,19 @@ namespace Collares.WebApiExampleTests {
       using var client = factory.CreateClient();
 
       var initial = new ShoppingListItem { Product = "oranges", Price = 4.29m };
-      var createResponse = await client.PutAsJsonAsync("/api/shoppinglist/items/50", initial);
+      var createResponse = await client.PutAsJsonAsync("/api/shoppinglist/items/50", initial, cancellationToken: TestContext.Current.CancellationToken);
       Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
 
-      var created = await createResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>();
+      var created = await createResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>(cancellationToken: TestContext.Current.CancellationToken);
       Assert.NotNull(created);
       Assert.Equal(50, created.Id);
       Assert.Equal("oranges", created.Data.Product);
 
       var replacement = new ShoppingListItem { Product = "blood oranges", Price = 5.49m };
-      var updateResponse = await client.PutAsJsonAsync(created.Hrefs["put"], replacement);
+      var updateResponse = await client.PutAsJsonAsync(created.Hrefs["put"], replacement, cancellationToken: TestContext.Current.CancellationToken);
       Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
 
-      var updated = await updateResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>();
+      var updated = await updateResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>(cancellationToken: TestContext.Current.CancellationToken);
       Assert.NotNull(updated);
       Assert.Equal(50, updated.Id);
       Assert.Equal("blood oranges", updated.Data.Product);
@@ -127,10 +125,10 @@ namespace Collares.WebApiExampleTests {
       using var client = factory.CreateClient();
 
       var patch = new ShoppingListItemPatch { Price = 4.99m };
-      var patchResponse = await client.PatchAsJsonAsync("/api/shoppinglist/items/1", patch);
+      var patchResponse = await client.PatchAsJsonAsync("/api/shoppinglist/items/1", patch, cancellationToken: TestContext.Current.CancellationToken);
 
       Assert.Equal(HttpStatusCode.OK, patchResponse.StatusCode);
-      var updated = await patchResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>();
+      var updated = await patchResponse.Content.ReadFromJsonAsync<ShoppinglistItemResponse>(cancellationToken: TestContext.Current.CancellationToken);
       Assert.NotNull(updated);
       Assert.Equal(1, updated.Id);
       Assert.Equal("apples", updated.Data.Product);
@@ -142,13 +140,13 @@ namespace Collares.WebApiExampleTests {
       using var factory = new CustomWebApplicationFactory();
       using var client = factory.CreateClient();
 
-      var item = await client.GetFromJsonAsync<ShoppinglistItemResponse>("/api/shoppinglist/items/2");
+      var item = await client.GetFromJsonAsync<ShoppinglistItemResponse>("/api/shoppinglist/items/2", cancellationToken: TestContext.Current.CancellationToken);
       Assert.NotNull(item);
 
-      var deleteResponse = await client.DeleteAsync(item.Hrefs["delete"]);
+      var deleteResponse = await client.DeleteAsync(item.Hrefs["delete"], TestContext.Current.CancellationToken);
       Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-      var getAfterDelete = await client.GetAsync(item.Hrefs["self"]);
+      var getAfterDelete = await client.GetAsync(item.Hrefs["self"], TestContext.Current.CancellationToken);
       Assert.Equal(HttpStatusCode.NotFound, getAfterDelete.StatusCode);
     }
   }
