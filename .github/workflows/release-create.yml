@@ -42,5 +42,5 @@ jobs:
       uses: softprops/action-gh-release@v3
       with:
          tag_name: v${{ needs.set_version.outputs.version }}
-         name: giana-${{ needs.set_version.outputs.version }}
+         name: collares-${{ needs.set_version.outputs.version }}
          generate_release_notes: true
