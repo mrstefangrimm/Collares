@@ -2,10 +2,12 @@
 // Released to public domain
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
+using Collares.WebApiExample;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSingleton<IShoppingListStore, InMemoryShoppingListStore>();
 builder.Services.AddControllers();
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.AddSwaggerGen(c => {
@@ -25,3 +27,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

@@ -21,35 +21,21 @@ namespace Collares.WebApiExample.Controllers {
     public long NumberOfItems { get; set; }
   }
 
-  /// <summary>
-  /// Entity class that would be stored in/managed by Entity Framework.
-  /// </summary>
-  internal class PersistentShoppingListItem : ShoppingListItem {
-    public long Id { get; set; }
-  }
-
   [ApiController]
   [Route("api/[controller]")]
   public class ShoppinglistController : ControllerBase {
-    private static readonly object _dbLock = new();
-    private static long _nextId = 3;
-    private static readonly List<PersistentShoppingListItem> _dbItems = [
-      new PersistentShoppingListItem { Id = 1, Product = "apples", Price = 3.49m },
-      new PersistentShoppingListItem { Id = 2, Product = "pears",  Price = 2.99m }
-    ];
-
+    private readonly IShoppingListStore _store;
     private readonly ILogger<ShoppinglistController> _logger;
 
-    public ShoppinglistController(ILogger<ShoppinglistController> logger) {
+    public ShoppinglistController(IShoppingListStore store, ILogger<ShoppinglistController> logger) {
+      _store = store;
       _logger = logger;
     }
 
     /// <summary>Gets a raw list of items without HATEOAS metadata.</summary>
     [HttpGet("rawitems")]
     public ActionResult<IEnumerable<ShoppingListItem>> GetRawItems() {
-      lock (_dbLock) {
-        return Ok(_dbItems.Select(x => new ShoppingListItem().CopyFrom(x)).ToList());
-      }
+      return Ok(_store.GetAll().Select(x => new ShoppingListItem().CopyFrom(x)).ToList());
     }
 
     /// <summary>Gets a list of items.</summary>
@@ -60,10 +46,8 @@ namespace Collares.WebApiExample.Controllers {
         .AddHref(HrefType.Self, Url, nameof(GetItems))
         .AddHref(HrefType.Post, Url, nameof(PostItem));
 
-      lock (_dbLock) {
-        foreach (var dbItem in _dbItems) {
-          response.Data.Add(ToResourceResponse(dbItem));
-        }
+      foreach (var dbItem in _store.GetAll()) {
+        response.Data.Add(ToResourceResponse(dbItem));
       }
 
       return Ok(response);
@@ -72,10 +56,7 @@ namespace Collares.WebApiExample.Controllers {
     /// <summary>Gets summary information about the shopping list.</summary>
     [HttpGet("items/info")]
     public ActionResult<WebApiInfoResponse<ShoppinglistInfo>> GetItemsInfo() {
-      int count;
-      lock (_dbLock) {
-        count = _dbItems.Count;
-      }
+      var count = _store.GetAll().Count;
 
       WebApiInfoResponse<ShoppinglistInfo> response = new() {
         Data = new ShoppinglistInfo { NumberOfItems = count }
@@ -91,11 +72,7 @@ namespace Collares.WebApiExample.Controllers {
     /// <summary>Gets a single item by id.</summary>
     [HttpGet("items/{id:long}")]
     public ActionResult<ShoppinglistItemResponse> GetItem(long id) {
-      PersistentShoppingListItem? dbItem;
-      lock (_dbLock) {
-        dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-      }
-
+      var dbItem = _store.GetById(id);
       if (dbItem is null) {
         return NotFound();
       }
@@ -106,12 +83,7 @@ namespace Collares.WebApiExample.Controllers {
     /// <summary>Adds a new item to the shopping list.</summary>
     [HttpPost("items")]
     public ActionResult<ShoppinglistItemResponse> PostItem(ShoppingListItem item) {
-      PersistentShoppingListItem dbItem;
-      lock (_dbLock) {
-        dbItem = new PersistentShoppingListItem { Id = _nextId++ };
-        dbItem.CopyFrom(item);
-        _dbItems.Add(dbItem);
-      }
+      var dbItem = _store.Add(item);
 
       _logger.LogInformation("Created shopping list item {ItemId}", dbItem.Id);
       var response = ToResourceResponse(dbItem);
@@ -121,24 +93,7 @@ namespace Collares.WebApiExample.Controllers {
     /// <summary>Creates or replaces an item at the specified id.</summary>
     [HttpPut("items/{id:long}")]
     public ActionResult<ShoppinglistItemResponse> PutItem(long id, ShoppingListItem item) {
-      PersistentShoppingListItem? dbItem;
-      bool created;
-      lock (_dbLock) {
-        dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-        if (dbItem is null) {
-          dbItem = new PersistentShoppingListItem { Id = id };
-          dbItem.CopyFrom(item);
-          _dbItems.Add(dbItem);
-          if (id >= _nextId) {
-            _nextId = id + 1;
-          }
-          created = true;
-        }
-        else {
-          dbItem.CopyFrom(item);
-          created = false;
-        }
-      }
+      var (dbItem, created) = _store.Upsert(id, item);
 
       var response = ToResourceResponse(dbItem);
       return created
@@ -149,19 +104,9 @@ namespace Collares.WebApiExample.Controllers {
     /// <summary>Partially updates an existing item.</summary>
     [HttpPatch("items/{id:long}")]
     public ActionResult<ShoppinglistItemResponse> PatchItem(long id, ShoppingListItemPatch patch) {
-      PersistentShoppingListItem? dbItem;
-      lock (_dbLock) {
-        dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-        if (dbItem is null) {
-          return NotFound();
-        }
-
-        if (patch.Product is not null) {
-          dbItem.Product = patch.Product;
-        }
-        if (patch.Price.HasValue) {
-          dbItem.Price = patch.Price.Value;
-        }
+      var dbItem = _store.Patch(id, patch);
+      if (dbItem is null) {
+        return NotFound();
       }
 
       return Ok(ToResourceResponse(dbItem));
@@ -170,12 +115,8 @@ namespace Collares.WebApiExample.Controllers {
     /// <summary>Deletes an item by id.</summary>
     [HttpDelete("items/{id:long}")]
     public IActionResult DeleteItem(long id) {
-      lock (_dbLock) {
-        var dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-        if (dbItem is null) {
-          return NotFound();
-        }
-        _dbItems.Remove(dbItem);
+      if (!_store.Delete(id)) {
+        return NotFound();
       }
 
       return NoContent();

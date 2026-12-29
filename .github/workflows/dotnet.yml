@@ -28,4 +28,4 @@ jobs:
     - name: Build
       run: dotnet build ${{ env.SOLUTION_FILE_PATH }} --no-restore --configuration ${{ env.BUILD_CONFIGURATION }}
     - name: Test
-      run: dotnet test Src/Collares.UnitTests/Collares.UnitTests.csproj --no-build --configuration ${{ env.BUILD_CONFIGURATION }} --verbosity normal
+      run: dotnet test ${{ env.SOLUTION_FILE_PATH }} --no-build --configuration ${{ env.BUILD_CONFIGURATION }} --verbosity normal
