@@ -1,0 +1,46 @@
+name: Create Docker Image and Github Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: |
+          Release tag, for example 0.1.0.
+          
+          Create and push a release branch first (e.g. release/0.1.0), then tag on this branch.
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  set_version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.set_version.outputs.version }}
+    steps:
+    - name: Set VERSION output variable from the path
+      id: set_version
+      run: |
+        VERSION="${GITHUB_REF_NAME/release\/}"
+        echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+        echo "$VERSION"
+
+  github_release:
+    needs: set_version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+    - name: Create release
+      uses: softprops/action-gh-release@v3
+      with:
+         tag_name: v${{ needs.set_version.outputs.version }}
+         name: giana-${{ needs.set_version.outputs.version }}
+         generate_release_notes: true

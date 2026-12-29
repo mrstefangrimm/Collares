@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/SolutionDir/">
     <File Path=".editorconfig" />
+    <File Path=".github/workflows/release-create.yml" />
+    <File Path=".github/workflows/release-nuget.yml" />
     <File Path=".gitignore" />
     <File Path="exclusion.dic" />
     <File Path=".github/workflows/dotnet.yml" />
