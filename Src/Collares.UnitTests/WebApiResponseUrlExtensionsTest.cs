@@ -2,11 +2,11 @@
 // Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 using Collares.AspNetCore;
-using Collares.UnitTest.TestModel;
+using Collares.UnitTests.TestModel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 
-namespace Collares.UnitTest.AspNetCore {
+namespace Collares.UnitTests.AspNetCore {
 
   [TestClass]
   public class WebApiResponseUrlExtensionsTest {

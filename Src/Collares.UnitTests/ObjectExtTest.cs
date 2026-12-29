@@ -2,7 +2,7 @@
 // Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 
-namespace Collares.UnitTest.ObjectExtension {
+namespace Collares.UnitTests.ObjectExtension {
 
   [TestClass]
   public class ObjectExtTest {

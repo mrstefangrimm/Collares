@@ -7,8 +7,8 @@
 /Src/Collares/obj
 /Src/Collares.AspNetCore/bin
 /Src/Collares.AspNetCore/obj
-/Src/Collares.UnitTest/bin
-/Src/Collares.UnitTest/obj
+/Src/Collares.UnitTests/bin
+/Src/Collares.UnitTests/obj
 /Src/Collares.WebApiExample/bin
 /Src/Collares.WebApiExample/obj
 /.vs

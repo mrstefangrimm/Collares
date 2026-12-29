@@ -8,7 +8,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="Src/Collares.AspNetCore/Collares.AspNetCore.csproj" />
-  <Project Path="Src/Collares.UnitTest/Collares.UnitTest.csproj" />
+  <Project Path="Src/Collares.UnitTests/Collares.UnitTests.csproj" />
   <Project Path="Src/Collares.WebApiExample/Collares.WebApiExample.csproj" />
   <Project Path="Src/Collares/Collares.csproj" />
 </Solution>

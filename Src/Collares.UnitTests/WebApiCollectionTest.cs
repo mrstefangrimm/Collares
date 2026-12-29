@@ -2,11 +2,11 @@
 // Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
 using Collares.Base;
-using Collares.UnitTest.TestModel;
+using Collares.UnitTests.TestModel;
 using System.Text.Json;
 
 #pragma warning disable IDE0130 // Namespace does not match folder structure
-namespace Collares.UnitTest.Collection {
+namespace Collares.UnitTests.Collection {
 #pragma warning restore IDE0130 // Namespace does not match folder structure
 
   using ShoppingItemsResponse = WebApiCollectionResponse<ShoppingItemResponse, ShoppingItem>;
