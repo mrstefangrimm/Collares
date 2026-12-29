@@ -1,122 +1,139 @@
-﻿// Stefan Grimm, 2022
+// Stefan Grimm, 2022-2026
 // Released to public domain
 // Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
+using Collares.AspNetCore;
+using Collares.WebApiExample.Domain;
+using Collares.WebApiExample.Persistance;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Collares.WebApiExample.Controllers {
 
-  using ShoppinglistItemsResponse
-    = WebApiCollectionResponse<ShoppinglistItemResponse, ShoppinglistItem>;
-  class ShoppinglistItemResponse : WebApiResourceResponse<ShoppinglistItem> { }
+  using ShoppinglistItemsResponse = WebApiCollectionResponse<ShoppinglistItemResponse, ShoppingListItem>;
 
-  /// <summary>
-  /// Entity class that would be stored in/managed by the entity framework.
-  /// </summary>
-  class PeristentShoppinglistItem : ShoppinglistItem {
-    public long Id { get; set; }
+  public class ShoppinglistItemResponse : WebApiResourceResponse<ShoppingListItem, long> { }
+
+  public class ShoppingListItemPatch {
+    public string? Product { get; set; }
+    public decimal? Price { get; set; }
+  }
+
+  public class ShoppinglistInfo {
+    public string Name => "Shoppinglist Controller";
+    public long NumberOfItems { get; set; }
   }
 
   [ApiController]
-  [Route("[controller]")]
+  [Route("api/[controller]")]
   public class ShoppinglistController : ControllerBase {
-    private static List<PeristentShoppinglistItem> _dbItems = new() {
-        new PeristentShoppinglistItem { Id = 1, Product = "apples", Price = 3.49m },
-        new PeristentShoppinglistItem { Id = 2, Product = "pears",  Price = 2.99m }
-      };
-     
+    private readonly IShoppingListStore _store;
     private readonly ILogger<ShoppinglistController> _logger;
 
-    public ShoppinglistController(ILogger<ShoppinglistController> logger) {
+    public ShoppinglistController(IShoppingListStore store, ILogger<ShoppinglistController> logger) {
+      _store = store;
       _logger = logger;
     }
 
-    /// <summary>Gets a list of items.</summary>
+    /// <summary>Gets a raw list of items without HATEOAS metadata.</summary>
     [HttpGet("rawitems")]
-    public IActionResult GetRawItems() {
-      // Return the items
-      return Ok(_dbItems);
+    public ActionResult<IEnumerable<ShoppingListItem>> GetRawItems() {
+      return Ok(_store.GetAll().Select(x => new ShoppingListItem().CopyFrom(x)).ToList());
     }
 
     /// <summary>Gets a list of items.</summary>
     [HttpGet("items")]
-    public IActionResult GetItems() {
-      // Create the response
+    public ActionResult<ShoppinglistItemsResponse> GetItems() {
       ShoppinglistItemsResponse response = new();
-      response.AddHref(HrefType.Post, $"api/shoppinglist/items");
-      foreach (var dbItem in _dbItems) {
-        ShoppinglistItemResponse itemResponse = new() { Id = dbItem.Id };
-        itemResponse.Data.CopyFrom(dbItem);
-        itemResponse.AddHref(
-          HrefType.Delete, $"api/shoppinglist/items/{itemResponse.Id}");
-        itemResponse.AddHref(
-          HrefType.Patch, $"api/shoppinglist/items/{itemResponse.Id}");
-        response.Data.Add(itemResponse);
+      response
+        .AddHref(HrefType.Self, Url, nameof(GetItems))
+        .AddHref(HrefType.Post, Url, nameof(PostItem));
+
+      foreach (var dbItem in _store.GetAll()) {
+        response.Data.Add(ToResourceResponse(dbItem));
       }
+
       return Ok(response);
     }
 
+    /// <summary>Gets summary information about the shopping list.</summary>
     [HttpGet("items/info")]
-    public IActionResult GetItemsInfo() {
-      // Create the response
-      WebApiInfoResponse<ShoppinglistInfo> response = new() { Data = new ShoppinglistInfo() { NumberOfItems = _dbItems.Count } };
-      response.AddHref(HrefType.Post, $"api/shoppinglist/items");
-      response.AddHref(HrefType.Get, $"api/shoppinglist/items");
+    public ActionResult<WebApiInfoResponse<ShoppinglistInfo>> GetItemsInfo() {
+      var count = _store.GetAll().Count;
+
+      WebApiInfoResponse<ShoppinglistInfo> response = new() {
+        Data = new ShoppinglistInfo { NumberOfItems = count }
+      };
+      response
+        .AddHref(HrefType.Self, Url, nameof(GetItemsInfo))
+        .AddHref(HrefType.Post, Url, nameof(PostItem))
+        .AddHref(HrefType.Get, Url, nameof(GetItems));
+
       return Ok(response);
     }
 
-    [HttpGet("items/{id}")]
-    public IActionResult GetItem(long id) {
-      var dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-      if (dbItem == null) {
+    /// <summary>Gets a single item by id.</summary>
+    [HttpGet("items/{id:long}")]
+    public ActionResult<ShoppinglistItemResponse> GetItem(long id) {
+      var dbItem = _store.GetById(id);
+      if (dbItem is null) {
         return NotFound();
       }
-      // Create the response
-      ShoppinglistItemResponse response = new() { Id = id };
-      response.Data.CopyFrom(dbItem);
-      // Notification to the application that it can delete or patch this resource
-      response.AddHref(HrefType.Delete, $"api/shoppinglist/items/{response.Id}");
-      response.AddHref(HrefType.Patch, $"api/shoppinglist/items/{response.Id}");
-      return Ok(response);
+
+      return Ok(ToResourceResponse(dbItem));
     }
 
-    [HttpPost("items/{id}")]
-    public IActionResult PostItem(long id, ShoppinglistItem item) {
-      if (_dbItems.FirstOrDefault(x => x.Id == id) != null) {
-        return Conflict();
+    /// <summary>Adds a new item to the shopping list.</summary>
+    [HttpPost("items")]
+    public ActionResult<ShoppinglistItemResponse> PostItem(ShoppingListItem item) {
+      var dbItem = _store.Add(item);
+
+      _logger.LogInformation("Created shopping list item {ItemId}", dbItem.Id);
+      var response = ToResourceResponse(dbItem);
+      return CreatedAtAction(nameof(GetItem), new { id = dbItem.Id }, response);
+    }
+
+    /// <summary>Creates or replaces an item at the specified id.</summary>
+    [HttpPut("items/{id:long}")]
+    public ActionResult<ShoppinglistItemResponse> PutItem(long id, ShoppingListItem item) {
+      var (dbItem, created) = _store.Upsert(id, item);
+
+      var response = ToResourceResponse(dbItem);
+      return created
+        ? CreatedAtAction(nameof(GetItem), new { id = dbItem.Id }, response)
+        : Ok(response);
+    }
+
+    /// <summary>Partially updates an existing item.</summary>
+    [HttpPatch("items/{id:long}")]
+    public ActionResult<ShoppinglistItemResponse> PatchItem(long id, ShoppingListItemPatch patch) {
+      var dbItem = _store.Patch(id, patch);
+      if (dbItem is null) {
+        return NotFound();
       }
-      PeristentShoppinglistItem dbItem = new() { Id = id };
-      dbItem.CopyFrom(item);
-      _dbItems.Add(dbItem);
-      return Ok();
+
+      return Ok(ToResourceResponse(dbItem));
     }
 
-    [HttpDelete("items/{id}")]
+    /// <summary>Deletes an item by id.</summary>
+    [HttpDelete("items/{id:long}")]
     public IActionResult DeleteItem(long id) {
-      var dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-      if (dbItem == null) {
+      if (!_store.Delete(id)) {
         return NotFound();
       }
-      _dbItems.Remove(dbItem);
-      return Ok();
+
+      return NoContent();
     }
 
-    [HttpPatch("items/{id}")]
-    public IActionResult PatchItem(long id, ShoppinglistItem item) {
-      var dbItem = _dbItems.FirstOrDefault(x => x.Id == id);
-      if (dbItem == null) {
-        return NotFound();
-      }
-      dbItem.CopyFrom(item);
-      return Ok();
-    }
-
-    class ShoppinglistInfo {
-      public string Name => "Shoppinglist Controller";
-      public long NumberOfItems { get; set; }
+    private ShoppinglistItemResponse ToResourceResponse(PersistentShoppingListItem dbItem) {
+      var routeValues = new { id = dbItem.Id };
+      ShoppinglistItemResponse itemResponse = new() { Id = dbItem.Id };
+      itemResponse.Data.CopyFrom(dbItem);
+      itemResponse
+        .AddHref(HrefType.Self, Url, nameof(GetItem), routeValues)
+        .AddHref(HrefType.Put, Url, nameof(PutItem), routeValues)
+        .AddHref(HrefType.Patch, Url, nameof(PatchItem), routeValues)
+        .AddHref(HrefType.Delete, Url, nameof(DeleteItem), routeValues);
+      return itemResponse;
     }
   }
 }

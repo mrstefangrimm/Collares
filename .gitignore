@@ -1,12 +1,16 @@
-﻿################################################################################
+################################################################################
 # This .gitignore file was automatically created by Microsoft(R) Visual Studio.
 ################################################################################
 
 /Src/.vs
 /Src/Collares/bin
 /Src/Collares/obj
-/Src/Collares.UnitTest/bin
-/Src/Collares.UnitTest/obj
+/Src/Collares.AspNetCore/bin
+/Src/Collares.AspNetCore/obj
+/Src/Collares.UnitTests/bin
+/Src/Collares.UnitTests/obj
 /Src/Collares.WebApiExample/bin
 /Src/Collares.WebApiExample/obj
+/Src/Collares.WebApiExampleTests/bin
+/Src/Collares.WebApiExampleTests/obj
 /.vs

@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/SolutionDir/">
+    <File Path=".editorconfig" />
+    <File Path=".github/workflows/release-create.yml" />
+    <File Path=".github/workflows/release-nuget.yml" />
+    <File Path=".gitignore" />
+    <File Path="exclusion.dic" />
+    <File Path=".github/workflows/dotnet.yml" />
+    <File Path="global.json" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="Src/Collares.AspNetCore/Collares.AspNetCore.csproj" />
+  <Project Path="Src/Collares.UnitTests/Collares.UnitTests.csproj" />
+  <Project Path="Src/Collares.WebApiExample/Collares.WebApiExample.csproj" />
+  <Project Path="Src/Collares.WebApiExampleTests/Collares.WebApiExampleTests.csproj" />
+  <Project Path="Src/Collares/Collares.csproj" />
+</Solution>

@@ -1,11 +1,9 @@
-﻿// Copyright (c) 2020-2021 Stefan Grimm. All rights reserved.
-// Licensed under the GPL. See LICENSE file in the project root for full license information.
+﻿// Copyright (c) 2020-2026 Stefan Grimm. All rights reserved.
+// Licensed under the LGPL-2.1. See LICENSE file in the project root for full license information.
 //
-using System.Collections.Generic;
-
 namespace Collares.Base {
 
-  public interface WebApiResponse {
+  public interface IWebApiResponse {
     string Type { get; }
     IDictionary<string, string> Hrefs { get; }
   }

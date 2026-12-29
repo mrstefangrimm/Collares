@@ -1,0 +1,44 @@
+name: Pack and Push Release
+
+on:
+  push:
+    branches: [ "release/[0-9]+.[0-9]+.[0-9]+" ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.created == true
+    permissions:
+      id-token: write  # enable GitHub OIDC token issuance for this job
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - name: NuGet login
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }} 
+    - name: Checkout
+      uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+    - name: Set VERSION variable from path
+      run: |
+        VERSION="${GITHUB_REF_NAME/release\/}"
+        echo "VERSION=$VERSION" >> $GITHUB_ENV
+        echo "$VERSION"
+    - name: Pack Collares
+      run: |
+        dotnet restore Src/Collares/Collares.csproj
+        dotnet pack --configuration Release Src/Collares/Collares.csproj -p:Version=${VERSION} --output .
+    - name: Pack Collares.AspNetCore
+      run: |
+        dotnet restore Src/Collares.AspNetCore/Collares.AspNetCore.csproj
+        dotnet pack --configuration Release Src/Collares.AspNetCore/Collares.AspNetCore.csproj -p:Version=${VERSION} --output .
+    - name: Push Collares
+      run: dotnet nuget push Collares.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+    - name: Push Collares.AspNetCore
+      run: dotnet nuget push Collares.AspNetCore.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}

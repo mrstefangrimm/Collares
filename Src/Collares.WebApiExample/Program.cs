@@ -1,22 +1,29 @@
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+// Stefan Grimm, 2022-2026
+// Released to public domain
+// Please do not use this as a template for your Web service. This is example code to illustrate Collares.
 
-namespace Collares.WebApiExample {
-  public class Program {
-    public static void Main(string[] args) {
-      CreateHostBuilder(args).Build().Run();
-    }
+using Collares.WebApiExample.Persistance;
+using Microsoft.OpenApi;
 
-    public static IHostBuilder CreateHostBuilder(string[] args) =>
-        Host.CreateDefaultBuilder(args)
-            .ConfigureWebHostDefaults(webBuilder => {
-              webBuilder.UseStartup<Startup>();
-            });
-  }
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IShoppingListStore, InMemoryShoppingListStore>();
+builder.Services.AddControllers();
+builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
+builder.Services.AddSwaggerGen(c => {
+  c.SwaggerDoc("v1", new OpenApiInfo { Title = "Collares.WebApiExample", Version = "v1" });
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment()) {
+  app.UseDeveloperExceptionPage();
+  app.UseSwagger();
+  app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Collares.WebApiExample v1"));
 }
+
+app.UseRouting();
+app.UseAuthorization();
+app.MapControllers();
+
+await app.RunAsync();

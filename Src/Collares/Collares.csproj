@@ -1,15 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Authors>mrstefangrimm</Authors>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Collections and resources library for REST APIs.</Description>
+    <PackageTags>hateoas;rest;webapi</PackageTags>
     <PackageProjectUrl>https://github.com/mrstefangrimm/Collares</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mrstefangrimm/Collares</RepositoryUrl>
-    <Version>0.0.2</Version>
-    <Company />
+    <RepositoryType>git</RepositoryType>
+    <Version>0.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
