@@ -1,4 +1,4 @@
-name: Create Docker Image and Github Release
+name: Create Github Release
 
 on:
   workflow_dispatch:
